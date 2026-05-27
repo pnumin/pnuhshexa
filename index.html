@@ -1,0 +1,1286 @@
+<!DOCTYPE html>
+<html lang="ko" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HEXA | 고등학교 코딩 동아리</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f0f4ff',
+                            100: '#d9e2ff',
+                            500: '#4f46e5',
+                            600: '#4338ca',
+                            900: '#1e1b4b',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts & SheetJS CDN for Excel Export -->
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;700&family=Pretendard:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <style>
+        body {
+            font-family: 'Pretendard', sans-serif;
+        }
+        .code-font {
+            font-family: 'Fira Code', monospace;
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen selection:bg-indigo-500 selection:text-white">
+
+    <!-- Toast Notification (알림창) -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 ease-out bg-slate-800 border border-indigo-500/30 text-white px-6 py-3 rounded-xl shadow-2xl flex items-center gap-3">
+        <span id="toast-icon">✨</span>
+        <span id="toast-msg" class="text-sm font-medium">알림 메시지입니다.</span>
+    </div>
+
+    <!-- Navigation Header -->
+    <header class="sticky top-0 z-40 w-full backdrop-blur-md bg-slate-950/80 border-b border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+                <div class="h-10 w-10 rounded-xl bg-gradient-to-tr from-indigo-500 via-purple-500 to-pink-500 flex items-center justify-center shadow-lg shadow-indigo-500/20">
+                    <span class="font-extrabold text-white text-lg tracking-wider">H</span>
+                </div>
+                <span class="text-xl font-black bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400 bg-clip-text text-transparent">HEXA</span>
+                <span class="hidden sm:inline-block text-xs text-slate-500 px-2 py-1 bg-slate-900 border border-slate-800 rounded-md font-mono">v1.3.0</span>
+            </div>
+            
+            <!-- Desktop Navigation Links -->
+            <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-slate-400">
+                <a href="#about" class="hover:text-white transition">동아리 소개</a>
+                <a href="#playground" class="hover:text-white transition">코딩 놀이터</a>
+                <a href="#quiz" class="hover:text-white transition">코딩 퀴즈</a>
+                <a href="#apply" class="hover:text-white transition">지원하기</a>
+                <a href="#announcements" class="hover:text-white transition">공지사항</a>
+            </nav>
+
+            <!-- Right Controls -->
+            <div class="flex items-center gap-4">
+                <button onclick="toggleTeacherMode()" id="btn-teacher-mode" class="flex items-center gap-2 px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-slate-900 border border-slate-800 hover:border-indigo-500 text-slate-300 hover:text-white transition duration-200">
+                    <span id="teacher-status-dot" class="h-2 w-2 rounded-full bg-slate-500"></span>
+                    <span>교사 전용실</span>
+                </button>
+                
+                <!-- Mobile Menu Button -->
+                <button id="mobile-menu-btn" onclick="toggleMobileMenu()" class="p-2 md:hidden rounded-lg bg-slate-900 border border-slate-800 text-slate-400 hover:text-white transition">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path></svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Navigation Menu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-slate-950 border-b border-slate-800 px-4 py-4 space-y-3">
+            <a href="#about" onclick="toggleMobileMenu()" class="block text-slate-400 hover:text-white py-2 text-sm">동아리 소개</a>
+            <a href="#playground" onclick="toggleMobileMenu()" class="block text-slate-400 hover:text-white py-2 text-sm">코딩 놀이터</a>
+            <a href="#quiz" onclick="toggleMobileMenu()" class="block text-slate-400 hover:text-white py-2 text-sm">코딩 퀴즈</a>
+            <a href="#apply" onclick="toggleMobileMenu()" class="block text-slate-400 hover:text-white py-2 text-sm">지원하기</a>
+            <a href="#announcements" onclick="toggleMobileMenu()" class="block text-slate-400 hover:text-white py-2 text-sm">공지사항</a>
+        </div>
+    </header>
+
+    <!-- Hero Header Section -->
+    <section class="relative overflow-hidden pt-20 pb-24 lg:pt-32 lg:pb-36 bg-gradient-to-b from-slate-950 via-slate-950 to-slate-900">
+        <!-- Floating Ambient Background Lights -->
+        <div class="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-indigo-500/10 blur-[100px] rounded-full pointer-events-none"></div>
+        <div class="absolute top-1/3 left-1/4 w-[300px] h-[300px] bg-purple-500/10 blur-[80px] rounded-full pointer-events-none"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
+            <!-- Badge -->
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-indigo-500/10 text-indigo-300 border border-indigo-500/20 mb-6">
+                🚀 2026학년도 신입 부원 대모집중
+            </span>
+            
+            <h1 class="text-4xl sm:text-6xl font-extrabold tracking-tight mb-6">
+                세상을 바꾸는 0과 1의 마법,<br>
+                <span class="bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400 bg-clip-text text-transparent">정보동아리 HEXA</span>
+            </h1>
+            
+            <p class="text-lg text-slate-400 max-w-2xl mx-auto mb-10 leading-relaxed">
+                HEXA는 알고리즘 문제 해결부터 인공지능, 웹, 게임 개발까지 컴퓨터 과학 전반을 탐구하고 실제 서비스를 함께 만드는 고등학교 코딩 동아리입니다. 
+            </p>
+
+            <div class="flex flex-wrap justify-center gap-4">
+                <a href="#apply" class="px-6 py-3.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-semibold shadow-lg shadow-indigo-500/20 hover:shadow-indigo-500/30 hover:scale-[1.02] active:scale-[0.98] transition duration-200">
+                    지금 동아리 지원하기
+                </a>
+                <a href="#playground" class="px-6 py-3.5 rounded-xl bg-slate-900 border border-slate-800 hover:border-slate-700 hover:bg-slate-800 text-slate-200 font-semibold transition duration-200">
+                    실시간 놀이터 둘러보기
+                </a>
+            </div>
+
+            <!-- Dashboard Mini-Stats -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-4xl mx-auto mt-20 p-6 rounded-2xl bg-slate-900/40 border border-slate-800/60 backdrop-blur-md">
+                <div class="text-center p-3">
+                    <div class="text-3xl font-black text-white" id="stat-members">24명</div>
+                    <div class="text-xs text-slate-500 mt-1">현역 부원 수</div>
+                </div>
+                <div class="text-center p-3 border-l border-slate-800/60">
+                    <div class="text-3xl font-black text-indigo-400" id="stat-projects">15개+</div>
+                    <div class="text-xs text-slate-500 mt-1">출시/완성 프로젝트</div>
+                </div>
+                <div class="text-center p-3 border-l border-slate-800/60">
+                    <div class="text-3xl font-black text-purple-400" id="stat-awards">6회</div>
+                    <div class="text-xs text-slate-500 mt-1">대외 대회 수상 실적</div>
+                </div>
+                <div class="text-center p-3 border-l border-slate-800/60">
+                    <div class="text-3xl font-black text-pink-400" id="stat-ratio">100%</div>
+                    <div class="text-xs text-slate-500 mt-1">대입 수시 학종 합격률</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-24">
+
+        <!-- Section: About HEXA -->
+        <section id="about" class="scroll-mt-24">
+            <div class="text-center max-w-3xl mx-auto mb-16">
+                <h2 class="text-3xl font-bold text-white mb-4">어떤 활동을 하나요?</h2>
+                <p class="text-slate-400">HEXA는 주입식 코딩이 아닌 직접 프로젝트를 설계하고 문제를 협동하여 해결하는 능력을 배웁니다.</p>
+            </div>
+
+            <!-- Activity Grid Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- Activity 1 -->
+                <div class="p-8 rounded-2xl bg-slate-900/50 border border-slate-800/80 hover:border-indigo-500/50 transition duration-300 flex flex-col justify-between group">
+                    <div>
+                        <div class="w-12 h-12 rounded-xl bg-indigo-500/10 flex items-center justify-center text-indigo-400 text-2xl mb-6 group-hover:scale-110 transition duration-300">
+                            💻
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-3">웹 & 모바일 앱 개발</h3>
+                        <p class="text-slate-400 text-sm leading-relaxed mb-6">
+                            HTML, CSS, JS부터 React와 Node.js까지 아우르는 모던 웹 기술과 모바일 앱 제작을 통해 실사용자를 확보하는 완결성 있는 프로덕트를 만듭니다.
+                        </p>
+                    </div>
+                    <span class="text-xs text-indigo-400 font-semibold">React, React Native, Tailwind, Firebase</span>
+                </div>
+
+                <!-- Activity 2 -->
+                <div class="p-8 rounded-2xl bg-slate-900/50 border border-slate-800/80 hover:border-purple-500/50 transition duration-300 flex flex-col justify-between group">
+                    <div>
+                        <div class="w-12 h-12 rounded-xl bg-purple-500/10 flex items-center justify-center text-purple-400 text-2xl mb-6 group-hover:scale-110 transition duration-300">
+                            🧠
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-3">알고리즘 & PSC</h3>
+                        <p class="text-slate-400 text-sm leading-relaxed mb-6">
+                            백준(BOJ)과 프로그래머스 플랫폼을 연계하여 주차별 실시간 알고리즘 스터디를 개최합니다. 정보 올림피아드 및 대학 수시 코딩 테스트를 준비합니다.
+                        </p>
+                    </div>
+                    <span class="text-xs text-purple-400 font-semibold">Python, C++, Java, 백준 스터디</span>
+                </div>
+
+                <!-- Activity 3 -->
+                <div class="p-8 rounded-2xl bg-slate-900/50 border border-slate-800/80 hover:border-pink-500/50 transition duration-300 flex flex-col justify-between group">
+                    <div>
+                        <div class="w-12 h-12 rounded-xl bg-pink-500/10 flex items-center justify-center text-pink-400 text-2xl mb-6 group-hover:scale-110 transition duration-300">
+                            🤖
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-3">인공지능 & 피지컬 컴퓨팅</h3>
+                        <p class="text-slate-400 text-sm leading-relaxed mb-6">
+                            머신러닝 알고리즘 및 LLM API(Gemini, GPT)를 활용하여 지능형 어플리케이션을 구현하며, 아두이노 및 라즈베리 파이를 통해 IoT 융합 솔루션을 직접 설계합니다.
+                        </p>
+                    </div>
+                    <span class="text-xs text-pink-400 font-semibold">Python, TensorFlow, Arduino, GPT API</span>
+                </div>
+            </div>
+
+            <!-- Information Teacher's Message card -->
+            <div class="mt-16 p-8 rounded-2xl bg-gradient-to-r from-slate-900 via-indigo-950/20 to-slate-900 border border-slate-800 flex flex-col lg:flex-row items-center gap-8">
+                <div class="h-20 w-20 rounded-full bg-slate-800 border-2 border-indigo-500 flex items-center justify-center text-4xl shadow-xl shadow-indigo-500/10 shrink-0">
+                    👨‍🏫
+                </div>
+                <div>
+                    <h4 class="text-lg font-bold text-white mb-1">지도교사 김정보기 선생님의 한마디</h4>
+                    <p class="text-slate-400 text-sm leading-relaxed">
+                        "코딩은 단순히 문법을 외우는 것이 아닙니다. 자신의 머릿속 상상을 완벽한 현실의 디지털 창작물로 만들어내는 가장 흥미진진한 도구입니다. HEXA에서는 기초가 없는 초보자들도 훌륭한 엔지니어로 거듭날 수 있도록 탄탄한 정보 기초 교육과 맞춤형 피드백을 제공합니다. 주저 말고 지원하세요!"
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section: Interactive Live Playground -->
+        <section id="playground" class="scroll-mt-24">
+            <div class="text-center max-w-3xl mx-auto mb-10">
+                <span class="px-3 py-1 rounded-full text-xs font-semibold bg-indigo-500/10 text-indigo-300 border border-indigo-500/20 mb-4 inline-block">
+                    실시간 웹 빌더
+                </span>
+                <h2 class="text-3xl font-bold text-white mb-4">온라인 실시간 코딩 놀이터</h2>
+                <p class="text-slate-400">오른쪽 창에 HTML/CSS 코드를 작성하여 즉시 나만의 간이 웹페이지를 만들어 보실 수 있습니다.</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 rounded-2xl overflow-hidden border border-slate-800 bg-slate-900/30 p-6 backdrop-blur-md">
+                <!-- Editor Box -->
+                <div class="flex flex-col">
+                    <div class="flex items-center justify-between px-4 py-2.5 bg-slate-900/80 border-t border-x border-slate-800 rounded-t-xl text-xs font-mono text-slate-400">
+                        <span class="flex items-center gap-2">
+                            <span class="flex gap-1.5">
+                                <span class="w-3 h-3 rounded-full bg-red-500/80"></span>
+                                <span class="w-3 h-3 rounded-full bg-yellow-500/80"></span>
+                                <span class="w-3 h-3 rounded-full bg-green-500/80"></span>
+                            </span>
+                            index.html
+                        </span>
+                        <span class="text-indigo-400">Editable (수정 가능)</span>
+                    </div>
+                    <textarea id="sandbox-code" class="w-full h-80 p-4 bg-slate-950 text-indigo-300 code-font text-sm border-x border-b border-slate-800 focus:outline-none focus:border-indigo-500 rounded-b-xl resize-none shadow-inner" oninput="updatePreview()">
+<!-- 멋진 웹사이트 카드를 꾸며보세요! -->
+<div style="font-family: sans-serif; text-align: center; padding: 40px; color: #fff; background: linear-gradient(135deg, #4f46e5, #ec4899); border-radius: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.15);">
+  <h1 style="margin: 0 0 10px 0; font-size: 28px;">Hello HEXA! 🚀</h1>
+  <p style="margin: 0; font-size: 15px; opacity: 0.9;">
+    제가 직접 코딩을 통해서 꾸민 카드입니다. 반가워요!
+  </p>
+  <button style="margin-top: 20px; padding: 10px 20px; background: #fff; color: #4f46e5; border: none; border-radius: 8px; font-weight: bold; cursor: pointer;" onclick="document.getElementById('msg').innerText = '성공적으로 실행되었습니다! 🎉'">
+    클릭해보세요!
+  </button>
+  <p id="msg" style="margin-top: 15px; font-size: 14px; font-weight: bold; min-height: 20px;"></p>
+</div></textarea>
+                </div>
+
+                <!-- Preview Frame Box -->
+                <div class="flex flex-col">
+                    <div class="flex items-center justify-between px-4 py-2.5 bg-slate-900/80 border-t border-x border-slate-800 rounded-t-xl text-xs font-mono text-slate-400">
+                        <span class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                            Live Preview
+                        </span>
+                        <button onclick="resetSandbox()" class="text-slate-400 hover:text-white transition text-[11px] px-2 py-0.5 bg-slate-800 rounded">
+                            초기화
+                        </button>
+                    </div>
+                    <div class="w-full h-80 bg-slate-950 border-x border-b border-slate-800 rounded-b-xl overflow-hidden shadow-inner flex flex-col">
+                        <iframe id="sandbox-preview" class="w-full h-full bg-white border-none" sandbox="allow-scripts"></iframe>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section: Coding Quiz -->
+        <section id="quiz" class="scroll-mt-24">
+            <div class="text-center max-w-3xl mx-auto mb-12">
+                <span class="px-3 py-1 rounded-full text-xs font-semibold bg-purple-500/10 text-purple-300 border border-purple-500/20 mb-4 inline-block">
+                    동아리 테스트
+                </span>
+                <h2 class="text-3xl font-bold text-white mb-4">오늘의 정보수업 코딩 퀴즈</h2>
+                <p class="text-slate-400">김정보기 선생님이 매일 출제하는 기초 파이썬 코딩 퀴즈입니다. 점수를 획득해 보세요!</p>
+            </div>
+
+            <div class="max-w-2xl mx-auto bg-slate-900/40 border border-slate-800 rounded-2xl overflow-hidden backdrop-blur-md">
+                <!-- Quiz Progress -->
+                <div class="px-6 py-4 bg-slate-900/80 border-b border-slate-800 flex items-center justify-between">
+                    <span class="text-xs font-semibold text-purple-400" id="quiz-progress">문제 1 / 3</span>
+                    <span class="text-xs font-mono text-slate-400" id="quiz-score">Score: 0점</span>
+                </div>
+
+                <!-- Quiz Body -->
+                <div class="p-6 sm:p-8 space-y-6">
+                    <div class="space-y-3">
+                        <span id="quiz-badge" class="inline-block text-[11px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">Python Basic</span>
+                        <h3 id="quiz-question" class="text-lg font-bold text-white leading-relaxed">파이썬에서 리스트의 길이를 반환하는 올바른 함수는 무엇일까요?</h3>
+                    </div>
+
+                    <!-- Code Box (if active) -->
+                    <div id="quiz-code-container" class="bg-slate-950 p-4 rounded-xl border border-slate-800/80 hidden">
+                        <code class="code-font text-sm text-indigo-300" id="quiz-code"># 여기에 퀴즈용 소스코드가 표시됩니다.</code>
+                    </div>
+
+                    <!-- Answer Options -->
+                    <div class="space-y-3" id="quiz-options">
+                        <!-- Option 1 -->
+                        <button onclick="selectOption(0)" class="w-full text-left p-4 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-slate-700 transition duration-200 flex items-center justify-between group">
+                            <span class="text-sm font-medium text-slate-300 group-hover:text-white" id="opt-0">size()</span>
+                            <span class="h-5 w-5 rounded-full border border-slate-700 flex items-center justify-center text-[10px] text-slate-500">1</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Quiz Footer/Navigator -->
+                <div class="px-6 py-4 bg-slate-900/60 border-t border-slate-800 flex justify-between items-center">
+                    <p class="text-xs text-slate-500">정답을 선택하면 다음 문제로 이동합니다.</p>
+                    <button onclick="resetQuiz()" class="text-xs text-purple-400 font-semibold hover:underline">
+                        처음부터 다시 풀기
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section: Application Form & Notices -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            
+            <!-- Left Side: Dynamic Notices (5 cols) -->
+            <section id="announcements" class="lg:col-span-5 scroll-mt-24 space-y-6">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-2xl font-bold text-white flex items-center gap-2">
+                        📢 실시간 공지사항
+                    </h2>
+                    <span class="h-2 w-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                </div>
+
+                <div class="space-y-4" id="notice-list">
+                    <!-- Dynamic rendering by JS. Falls back below -->
+                    <div class="p-5 rounded-xl bg-slate-900/40 border border-slate-800/80">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-semibold text-indigo-400">중요공지</span>
+                            <span class="text-[11px] text-slate-500">2026.05.27</span>
+                        </div>
+                        <h4 class="text-sm font-bold text-white mb-2">2026학년도 HEXA 신입생 추가 모집 안내</h4>
+                        <p class="text-slate-400 text-xs leading-relaxed">
+                            올해 컴퓨터 과학 및 인공지능 분야 스터디 확장에 따라, 열정 넘치는 신입생 부원을 특별 모집하고 있습니다. 지원 기간에 유의해 주세요!
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Right Side: Application Form (7 cols) -->
+            <section id="apply" class="lg:col-span-7 scroll-mt-24 bg-slate-900/30 border border-slate-800 rounded-2xl overflow-hidden p-6 sm:p-8 backdrop-blur-md">
+                <div class="mb-8">
+                    <span class="px-3 py-1 rounded-full text-xs font-semibold bg-pink-500/10 text-pink-300 border border-pink-500/20 mb-4 inline-block">
+                        동아리 신청하기
+                    </span>
+                    <h2 class="text-3xl font-bold text-white mb-2">HEXA 신입 부원 지원서</h2>
+                    <p class="text-slate-400 text-sm">기초 코딩 실력에 상관없이 배우고자 하는 열정만을 가치로 평가합니다.</p>
+                </div>
+
+                <form id="apply-form" onsubmit="handleApplySubmit(event)" class="space-y-5">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <!-- Grade -->
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-400 mb-2">학년</label>
+                            <select id="apply-grade" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-indigo-500 text-slate-200">
+                                <option value="1">1학년</option>
+                                <option value="2">2학년</option>
+                                <option value="3">3학년</option>
+                            </select>
+                        </div>
+                        <!-- Class -->
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-400 mb-2">반</label>
+                            <input id="apply-class" type="number" min="1" max="15" required placeholder="예: 3" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-indigo-500 text-slate-200">
+                        </div>
+                        <!-- Number -->
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-400 mb-2">번호</label>
+                            <input id="apply-num" type="number" min="1" max="40" required placeholder="예: 12" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-indigo-500 text-slate-200">
+                        </div>
+                    </div>
+
+                    <!-- Name -->
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 mb-2">이름</label>
+                        <input id="apply-name" type="text" required placeholder="성명을 입력하세요" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-indigo-500 text-slate-200">
+                    </div>
+
+                    <!-- Contact -->
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 mb-2">연락처</label>
+                        <input id="apply-phone" type="tel" required placeholder="예: 010-1234-5678" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-indigo-500 text-slate-200">
+                    </div>
+
+                    <!-- Tech Level -->
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 mb-2">현재 본인의 코딩 숙련도</label>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                            <label class="border border-slate-800 rounded-xl p-3 text-center cursor-pointer hover:bg-slate-800 block relative">
+                                <input type="radio" name="tech-level" value="입문자" checked class="absolute opacity-0">
+                                <span class="text-xs text-slate-300 font-semibold block">🌱 입문자</span>
+                                <span class="text-[10px] text-slate-500 block mt-1">Hello World!</span>
+                            </label>
+                            <label class="border border-slate-800 rounded-xl p-3 text-center cursor-pointer hover:bg-slate-800 block relative">
+                                <input type="radio" name="tech-level" value="초급자" class="absolute opacity-0">
+                                <span class="text-xs text-slate-300 font-semibold block">🌿 초급자</span>
+                                <span class="text-[10px] text-slate-500 block mt-1">간단한 조건문/반복문</span>
+                            </label>
+                            <label class="border border-slate-800 rounded-xl p-3 text-center cursor-pointer hover:bg-slate-800 block relative">
+                                <input type="radio" name="tech-level" value="중급자" class="absolute opacity-0">
+                                <span class="text-xs text-slate-300 font-semibold block">🌳 중급자</span>
+                                <span class="text-[10px] text-slate-500 block mt-1">함수 사용 및 소형 구현</span>
+                            </label>
+                            <label class="border border-slate-800 rounded-xl p-3 text-center cursor-pointer hover:bg-slate-800 block relative">
+                                <input type="radio" name="tech-level" value="고수" class="absolute opacity-0">
+                                <span class="text-xs text-slate-300 font-semibold block">🔥 숙련자</span>
+                                <span class="text-[10px] text-slate-500 block mt-1">알고리즘 및 웹앱 개발</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Description -->
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 mb-2">동아리 지원 동기 및 하고싶은 일</label>
+                        <textarea id="apply-motive" required rows="4" placeholder="동아리에 지원하게 된 계기와 HEXA에서 만들고 싶은 상상을 마음껏 적어주세요!" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-4 text-sm focus:outline-none focus:border-indigo-500 text-slate-200 resize-none"></textarea>
+                    </div>
+
+                    <button type="submit" id="apply-submit-btn" class="w-full py-4 rounded-xl bg-gradient-to-r from-pink-500 to-indigo-600 hover:from-pink-400 hover:to-indigo-500 text-white font-bold tracking-wider transition shadow-lg shadow-indigo-500/10 flex items-center justify-center gap-2">
+                        <span>HEXA 가입 신청서 제출</span>
+                    </button>
+                </form>
+
+                <!-- Success Prompt inside form container -->
+                <div id="apply-success-box" class="hidden text-center py-10 space-y-4">
+                    <div class="h-16 w-16 mx-auto rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 flex items-center justify-center text-3xl">
+                        ✔
+                    </div>
+                    <h3 class="text-xl font-bold text-white">가입 서류 정상 접수 완료!</h3>
+                    <p class="text-slate-400 text-sm leading-relaxed max-w-sm mx-auto">
+                        제출하신 지원서는 <span class="text-indigo-400 font-bold">김정보기 지도교사 선생님</span> 클라우드 파이어베이스 전용 관리실로 전송되었습니다. 결과 발표를 기다려 주세요!
+                    </p>
+                    <button onclick="resetApplyForm()" class="px-5 py-2 text-xs font-semibold rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition">
+                        새 신청서 다시 쓰기
+                    </button>
+                </div>
+            </section>
+        </div>
+
+        <!-- Section: Teacher Mode Area -->
+        <section id="teacher-section" class="scroll-mt-24 hidden border-2 border-indigo-500/50 rounded-3xl bg-slate-900/80 overflow-hidden shadow-2xl shadow-indigo-500/10 relative">
+            <div class="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500"></div>
+            
+            <!-- Dashboard Header -->
+            <div class="p-6 sm:p-8 bg-slate-900 border-b border-slate-800 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                <div>
+                    <span class="px-2.5 py-0.5 rounded text-[11px] font-bold bg-indigo-500 text-white mb-2 inline-block">
+                        ADMIN PANEL
+                    </span>
+                    <h3 class="text-2xl font-black text-white flex items-center gap-2">
+                        교사용 동아리 관리 시스템
+                    </h3>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="text-xs text-slate-400">교사 계정: <span class="font-bold text-indigo-400">김정보기 선생님</span></span>
+                    <button onclick="closeTeacherMode()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-red-950/40 border border-slate-700 hover:border-red-500 text-slate-400 hover:text-red-400 text-xs transition">
+                        로그아웃 (관리실 종료)
+                    </button>
+                </div>
+            </div>
+
+            <!-- Dashboard Sub-Tabs -->
+            <div class="flex border-b border-slate-800 text-sm text-slate-400">
+                <button onclick="switchTeacherTab('applicants')" id="tab-btn-applicants" class="px-6 py-4 border-b-2 border-indigo-500 text-indigo-400 font-semibold flex items-center gap-2">
+                    📥 가입 지원 현황 <span id="badge-applicant-count" class="px-2 py-0.5 rounded-full text-[10px] bg-indigo-500 text-white font-bold">0</span>
+                </button>
+                <button onclick="switchTeacherTab('roster')" id="tab-btn-roster" class="px-6 py-4 border-b-2 border-transparent hover:text-white flex items-center gap-2">
+                    👥 동아리 부원 출석 관리
+                </button>
+                <button onclick="switchTeacherTab('write-notice')" id="tab-btn-write-notice" class="px-6 py-4 border-b-2 border-transparent hover:text-white flex items-center gap-2">
+                    ✍ 공지 작성/수정
+                </button>
+            </div>
+
+            <!-- Tab Content 1: Applicants List -->
+            <div id="teacher-tab-applicants" class="p-6 sm:p-8 space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <h4 class="text-lg font-bold text-white">가입 서류 접수 부원 목록 (파이어베이스 실시간 연동)</h4>
+                        <p class="text-xs text-slate-500">학생들의 성향 및 숙련도를 검토하고 합격 유무를 결정합니다.</p>
+                    </div>
+                    <!-- Excel Export Button -->
+                    <button onclick="exportToExcel()" class="flex items-center gap-2 px-4 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-xl transition shadow-lg shadow-emerald-500/15">
+                        📥 지원자 명단 엑셀 저장 (.xlsx)
+                    </button>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm text-slate-300">
+                        <thead class="bg-slate-950 text-slate-400 text-xs uppercase font-mono border-b border-slate-800">
+                            <tr>
+                                <th class="px-4 py-3">학적</th>
+                                <th class="px-4 py-3">성명</th>
+                                <th class="px-4 py-3">연락처</th>
+                                <th class="px-4 py-3">코딩 숙련도</th>
+                                <th class="px-4 py-3">지원 동기</th>
+                                <th class="px-4 py-3">상태</th>
+                                <th class="px-4 py-3 text-right">조치</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-applicants-tbody" class="divide-y divide-slate-800/60">
+                            <!-- Injected by JS. Default Empty state -->
+                            <tr id="empty-applicants-row">
+                                <td colspan="7" class="px-4 py-8 text-center text-slate-500">
+                                    접수된 가입 신청서가 존재하지 않습니다.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Tab Content 2: Active Student Roster -->
+            <div id="teacher-tab-roster" class="p-6 sm:p-8 space-y-6 hidden">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                    <div>
+                        <h4 class="text-lg font-bold text-white">현역 부원 출석 통계부</h4>
+                        <p class="text-xs text-slate-500">오늘 동아리 시간 출석을 편리하게 정산합니다.</p>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <button onclick="allCheck(true)" class="px-3 py-1.5 text-xs font-semibold bg-slate-950 border border-slate-800 hover:border-slate-700 rounded-lg text-slate-300 transition">
+                            전체 출석
+                        </button>
+                        <button onclick="allCheck(false)" class="px-3 py-1.5 text-xs font-semibold bg-slate-950 border border-slate-800 hover:border-slate-700 rounded-lg text-slate-300 transition">
+                            전체 결석
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="roster-grid">
+                    <!-- Dynamic rendering by JS -->
+                </div>
+            </div>
+
+            <!-- Tab Content 3: Notice Manager -->
+            <div id="teacher-tab-write-notice" class="p-6 sm:p-8 space-y-6 hidden">
+                <div class="grid grid-cols-1 lg:grid-cols-5 gap-6">
+                    <!-- Form (2 cols equivalent) -->
+                    <div class="lg:col-span-2 space-y-4">
+                        <h4 class="text-lg font-bold text-white">신규 공지 작성</h4>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-400 mb-1.5">카테고리</label>
+                            <select id="notice-input-category" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-indigo-500 text-slate-200">
+                                <option value="중요공지">중요공지</option>
+                                <option value="일반공지">일반공지</option>
+                                <option value="이벤트">이벤트</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-400 mb-1.5">제목</label>
+                            <input id="notice-input-title" type="text" placeholder="공지사항 제목 입력" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-indigo-500 text-slate-200">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-400 mb-1.5">상세 내용</label>
+                            <textarea id="notice-input-content" rows="4" placeholder="공지사항의 핵심 내용을 전달하세요." class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-sm focus:outline-none focus:border-indigo-500 text-slate-200 resize-none"></textarea>
+                        </div>
+                        <button onclick="addAnnouncementFromAdmin()" class="w-full py-3 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold rounded-xl transition">
+                            공지 포스팅 등록
+                        </button>
+                    </div>
+
+                    <!-- Manage Board (3 cols equivalent) -->
+                    <div class="lg:col-span-3 space-y-4">
+                        <h4 class="text-lg font-bold text-white">등록된 공지 목록 관리</h4>
+                        <div class="divide-y divide-slate-800 border border-slate-800 rounded-xl overflow-hidden bg-slate-950" id="admin-notice-list">
+                            <!-- Injected by JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Modal for Password Verification (교사 비밀번호 입력창) -->
+    <div id="modal-password" class="fixed inset-0 z-50 overflow-y-auto hidden">
+        <div class="flex items-center justify-center min-h-screen px-4 text-center">
+            <div class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm transition-opacity" onclick="closePasswordModal()"></div>
+            
+            <div class="inline-block w-full max-w-sm my-8 overflow-hidden text-left align-middle transition-all transform bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl relative z-10 p-6 space-y-4">
+                <div class="text-center">
+                    <span class="text-4xl">🔐</span>
+                    <h3 class="text-lg font-bold text-white mt-2">교사용 암호 확인</h3>
+                    <p class="text-slate-400 text-xs mt-1">김정보기 지도교사 전용 대시보드에 접근하기 위해 암호를 입력하세요.</p>
+                </div>
+                <div>
+                    <input id="input-teacher-pw" type="password" placeholder="초기 암호: 1234" class="w-full text-center bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-lg focus:outline-none focus:border-indigo-500 text-white font-mono tracking-widest">
+                </div>
+                <div class="flex gap-3">
+                    <button onclick="closePasswordModal()" class="w-1/2 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold transition">
+                        취소
+                    </button>
+                    <button onclick="verifyTeacherPassword()" class="w-1/2 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition">
+                        관리실 진입
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer Area -->
+    <footer class="bg-slate-950 border-t border-slate-800 mt-20 py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center gap-6 text-sm text-slate-500">
+            <div class="flex items-center gap-2">
+                <div class="h-6 w-6 rounded bg-indigo-500 flex items-center justify-center text-[11px] font-black text-white">H</div>
+                <span class="font-extrabold text-slate-300 text-base">HEXA Coding Club</span>
+            </div>
+            <div class="text-center md:text-right space-y-1 text-xs">
+                <p>지도교사: 정보과 김정보기 선생님 (실습실: 정보 3실습실)</p>
+                <p>© 2026 HEXA HighSchool Coding Club. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Firebase Logic with ES Modules -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, onSnapshot, collection, query } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Firebase Configuration Setup
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'hexa-club-app-v13';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : {
+            apiKey: "AIzaSyBB8MJC1xh0bMVTUjOy8hFkJhoyY73bk9M",
+            authDomain: "hexa-coding-club.firebaseapp.com",
+            projectId: "hexa-coding-club",
+            storageBucket: "hexa-coding-club.firebasestorage.app",
+            messagingSenderId: "696997593002",
+            appId: "1:696997593002:web:3ab8c3be6477cfbd32f5d3"
+        };
+
+        // Initializing Firebase Services
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const auth = getAuth(app);
+
+        // Define the exact secure path required by RULE 1
+        // Path: /artifacts/{appId}/public/data/applicants
+        const applicantsColRef = collection(db, 'artifacts', appId, 'public', 'data', 'applicants');
+
+        // Global State in ESM scope
+        const state = {
+            isTeacherMode: false,
+            // Pre-loaded announcements
+            announcements: [
+                { id: 1, category: '중요공지', date: '2026.05.27', title: '2026학년도 HEXA 신입생 추가 모집 안내', content: '올해 컴퓨터 과학 및 인공지능 분야 스터디 확장에 따라, 열정 넘치는 신입생 부원을 특별 모집하고 있습니다. 지원 기간에 유의해 주세요!' },
+                { id: 2, category: '일반공지', date: '2026.05.20', title: '중간 동아리 산출물 전시장 개최 안내', content: '우리가 웹 실습실에서 직접 고안한 스마트 스쿨 앱 프로젝트를 2층 연결통로 대기실에 전시합니다. 부원들은 시간표를 지켜 주시기 바랍니다.' }
+            ],
+            // Applied students list (will be populated from Firestore)
+            applicants: [],
+            // Active official club members
+            members: [
+                { id: 1, grade: '2', class: '1', num: '5', name: '박민우', position: '회장', present: true },
+                { id: 2, grade: '2', class: '2', num: '17', name: '한소희', position: '부회장', present: true },
+                { id: 3, grade: '2', class: '4', num: '22', name: '최현우', position: '부원', present: true },
+                { id: 4, grade: '2', class: '1', num: '10', name: '김태리', position: '부원', present: true },
+                { id: 5, grade: '1', class: '5', num: '30', name: '정해인', position: '부원', present: false },
+            ],
+            // Coding Quiz DB
+            quiz: [
+                {
+                    category: 'Python Basic',
+                    question: '파이썬에서 리스트의 전체 길이를 반환하는 올바른 기본 함수는 무엇일까요?',
+                    code: 'my_list = [1, 2, 3, 4]\nprint(____(my_list))  # 결과: 4',
+                    options: ['size()', 'length()', 'len()', 'count()'],
+                    answerIndex: 2
+                },
+                {
+                    category: 'Algorithms',
+                    question: '다음 중 "마지막에 들어온 데이터가 가장 먼저 나가는" 후입선출(LIFO) 특성을 가진 자료구조는 무엇인가요?',
+                    code: null,
+                    options: ['큐 (Queue)', '스택 (Stack)', '연결 리스트 (Linked List)', '해시 테이블 (Hash Table)'],
+                    answerIndex: 1
+                },
+                {
+                    category: 'HTML & Web',
+                    question: 'HTML 문서에서 가장 크고 주된 제목을 지정할 때 사용하는 태그는 무엇인가요?',
+                    code: null,
+                    options: ['<h6>', '<title>', '<header>', '<h1>'],
+                    answerIndex: 3
+                }
+            ],
+            currentQuizIndex: 0,
+            quizScore: 0
+        };
+
+        // Initialize Auth priority (RULE 3)
+        async function setupAuthAndSync() {
+            try {
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+            } catch (error) {
+                console.error("Firebase auth priority failed:", error);
+            }
+
+            // Real-time listener for Applicants with correct error fallback handler
+            onSnapshot(applicantsColRef, (snapshot) => {
+                const fetched = [];
+                snapshot.forEach(doc => {
+                    fetched.push({ id: doc.id, ...doc.data() });
+                });
+                state.applicants = fetched;
+                
+                // Keep memory members state refreshed upon dynamic approval updates
+                renderApplicants();
+                updateStats();
+            }, (err) => {
+                console.error("Firestore loading applicants snapshot failed:", err);
+            });
+        }
+
+        // Execution upon system onload
+        window.onload = function() {
+            setupAuthAndSync();
+            updatePreview();
+            renderQuiz();
+            renderAnnouncements();
+            renderAdminNoticeList();
+            renderRoster();
+            updateStats();
+        };
+
+        // --- TOAST NOTIFICATION UTILITY ---
+        function showToast(msg, icon = '✨') {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toast-msg');
+            const toastIcon = document.getElementById('toast-icon');
+            
+            toastMsg.innerText = msg;
+            toastIcon.innerText = icon;
+            
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+            
+            setTimeout(() => {
+                toast.classList.remove('translate-y-0', 'opacity-100');
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        // --- RESPONSIVE MOBILE MENU ---
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        }
+
+        // --- HERO SECTION COUNT / STATS UPDATE ---
+        function updateStats() {
+            // Count total active official members + those approved
+            const activeCount = state.members.length;
+            document.getElementById('stat-members').innerText = activeCount + '명';
+            
+            // Count pending status applicants
+            const pendingCount = state.applicants.filter(a => a.status === '대기').length;
+            document.getElementById('badge-applicant-count').innerText = pendingCount;
+        }
+
+        // --- INTERACTIVE CODER PLAYGROUND (SANDBOX) ---
+        function updatePreview() {
+            const code = document.getElementById('sandbox-code').value;
+            const iframe = document.getElementById('sandbox-preview');
+            iframe.srcdoc = code;
+        }
+
+        function resetSandbox() {
+            const defaultCode = `<!-- 멋진 웹사이트 카드를 꾸며보세요! -->
+<div style="font-family: sans-serif; text-align: center; padding: 40px; color: #fff; background: linear-gradient(135deg, #4f46e5, #ec4899); border-radius: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.15);">
+  <h1 style="margin: 0 0 10px 0; font-size: 28px;">Hello HEXA! 🚀</h1>
+  <p style="margin: 0; font-size: 15px; opacity: 0.9;">
+    제가 직접 코딩을 통해서 꾸민 카드입니다. 반가워요!
+  </p>
+  <button style="margin-top: 20px; padding: 10px 20px; background: #fff; color: #4f46e5; border: none; border-radius: 8px; font-weight: bold; cursor: pointer;" onclick="document.getElementById('msg').innerText = '성공적으로 실행되었습니다! 🎉'">
+    클릭해보세요!
+  </button>
+  <p id="msg" style="margin-top: 15px; font-size: 14px; font-weight: bold; min-height: 20px;"></p>
+</div>`;
+            document.getElementById('sandbox-code').value = defaultCode;
+            updatePreview();
+            showToast('에디터 코드를 초기 상태로 되돌렸습니다.', '♻');
+        }
+
+        // --- INTERACTIVE CODING QUIZ ---
+        function renderQuiz() {
+            if (state.currentQuizIndex >= state.quiz.length) {
+                document.getElementById('quiz-progress').innerText = '퀴즈 종료';
+                document.getElementById('quiz-badge').innerText = '🎉 축하합니다!';
+                document.getElementById('quiz-question').innerText = `모든 문제를 다 풀었습니다! 최종 점수는 ${state.quizScore}점 / ${state.quiz.length * 10}점 입니다.`;
+                document.getElementById('quiz-code-container').classList.add('hidden');
+                document.getElementById('quiz-options').innerHTML = `
+                    <div class="p-6 text-center border border-dashed border-slate-800 rounded-xl bg-slate-950">
+                        <span class="text-4xl block mb-3">🏆</span>
+                        <p class="text-sm text-slate-300 font-semibold">훌륭한 실력이군요! 동아리 가입 신청시 가산점을 부여합니다.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const current = state.quiz[state.currentQuizIndex];
+            document.getElementById('quiz-progress').innerText = `문제 ${state.currentQuizIndex + 1} / ${state.quiz.length}`;
+            document.getElementById('quiz-score').innerText = `Score: ${state.quizScore}점`;
+            document.getElementById('quiz-badge').innerText = current.category;
+            document.getElementById('quiz-question').innerText = current.question;
+
+            if (current.code) {
+                document.getElementById('quiz-code-container').classList.remove('hidden');
+                document.getElementById('quiz-code').innerText = current.code;
+            } else {
+                document.getElementById('quiz-code-container').classList.add('hidden');
+            }
+
+            const optionsContainer = document.getElementById('quiz-options');
+            optionsContainer.innerHTML = '';
+            current.options.forEach((opt, idx) => {
+                optionsContainer.innerHTML += `
+                    <button onclick="selectOption(${idx})" class="w-full text-left p-4 rounded-xl bg-slate-900 hover:bg-slate-850 border border-slate-800 hover:border-indigo-500/50 hover:bg-indigo-950/10 transition duration-200 flex items-center justify-between group">
+                        <span class="text-sm font-medium text-slate-300 group-hover:text-white" id="opt-${idx}">${opt}</span>
+                        <span class="h-6 w-6 rounded-full border border-slate-700 group-hover:border-indigo-500/60 flex items-center justify-center text-xs text-slate-500 group-hover:text-indigo-400 font-mono">${idx + 1}</span>
+                    </button>
+                `;
+            });
+        }
+
+        function selectOption(index) {
+            const current = state.quiz[state.currentQuizIndex];
+            if (index === current.answerIndex) {
+                state.quizScore += 10;
+                showToast('정답입니다! (+10점)', '👍');
+            } else {
+                showToast(`틀렸습니다! 정답은: ${current.options[current.answerIndex]} 입니다.`, '❌');
+            }
+
+            setTimeout(() => {
+                state.currentQuizIndex++;
+                renderQuiz();
+            }, 1000);
+        }
+
+        function resetQuiz() {
+            state.currentQuizIndex = 0;
+            state.quizScore = 0;
+            renderQuiz();
+            showToast('퀴즈를 초기화했습니다. 다시 풀어보세요!', '🔄');
+        }
+
+        // --- JOIN HEXA APPLICATION FORM (FIREBASE INTEGRATED) ---
+        async function handleApplySubmit(event) {
+            event.preventDefault();
+
+            // Guard: Must authenticate first
+            if (!auth.currentUser) {
+                showToast('서버 접속을 완료하는 중입니다. 잠시 후 다시 시도하세요.', '⚠️');
+                return;
+            }
+
+            const grade = document.getElementById('apply-grade').value;
+            const sClass = document.getElementById('apply-class').value;
+            const num = document.getElementById('apply-num').value;
+            const name = document.getElementById('apply-name').value.trim();
+            const phone = document.getElementById('apply-phone').value.trim();
+            const tech = document.querySelector('input[name="tech-level"]:checked').value;
+            const motive = document.getElementById('apply-motive').value.trim();
+
+            const submitBtn = document.getElementById('apply-submit-btn');
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = `<span>서류 업로드 중...</span>`;
+
+            // Core uniqueness key formulation (Grade-Class-Num) to guarantee absolute uniqueness
+            const docId = `${grade}-${sClass}-${num}`;
+            const targetDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'applicants', docId);
+
+            try {
+                // Read-before-write validation check to completely bypass duplicates
+                const docSnap = await getDoc(targetDocRef);
+                
+                if (docSnap.exists()) {
+                    showToast(`이미 접수된 학년, 반, 번호입니다. (${grade}학년 ${sClass}반 ${num}번)`, '❌');
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = `<span>HEXA 가입 신청서 제출</span>`;
+                    return;
+                }
+
+                const payload = {
+                    grade,
+                    class: sClass,
+                    num,
+                    name,
+                    phone,
+                    tech,
+                    motive,
+                    status: '대기',
+                    timestamp: Date.now()
+                };
+
+                // Add to Firestore collection cleanly via unique doc ID
+                await setDoc(targetDocRef, payload);
+
+                // UI feedback
+                document.getElementById('apply-form').classList.add('hidden');
+                document.getElementById('apply-success-box').classList.remove('hidden');
+                showToast(`${name} 학생의 가입 지원서가 파이어베이스에 안전하게 저장되었습니다!`, '📬');
+
+            } catch (err) {
+                console.error("Application Firestore save failed:", err);
+                showToast("네트워크 불안정으로 지원 전송에 실패했습니다.", "❌");
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = `<span>HEXA 가입 신청서 제출</span>`;
+            }
+        }
+
+        function resetApplyForm() {
+            document.getElementById('apply-form').reset();
+            document.getElementById('apply-form').classList.remove('hidden');
+            document.getElementById('apply-success-box').classList.add('hidden');
+        }
+
+        // --- ANNOUNCEMENT BOARD RENDERING ---
+        function renderAnnouncements() {
+            const list = document.getElementById('notice-list');
+            list.innerHTML = '';
+            
+            if (state.announcements.length === 0) {
+                list.innerHTML = `
+                    <div class="p-6 text-center text-slate-500 text-sm">
+                        등록된 공지사항이 없습니다.
+                    </div>
+                `;
+                return;
+            }
+
+            state.announcements.forEach(notice => {
+                const isImportant = notice.category === '중요공지';
+                list.innerHTML += `
+                    <div class="p-5 rounded-xl bg-slate-900/40 border ${isImportant ? 'border-indigo-500/30 bg-indigo-950/10' : 'border-slate-800/80'}">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-semibold ${isImportant ? 'text-indigo-400' : 'text-slate-400'}">${notice.category}</span>
+                            <span class="text-[11px] text-slate-500">${notice.date}</span>
+                        </div>
+                        <h4 class="text-sm font-bold text-white mb-2">${notice.title}</h4>
+                        <p class="text-slate-400 text-xs leading-relaxed">${notice.content}</p>
+                    </div>
+                `;
+            });
+        }
+
+        // --- TEACHER PRIVATE MODE (ADMIN PANEL) ---
+        function toggleTeacherMode() {
+            if (state.isTeacherMode) {
+                closeTeacherMode();
+            } else {
+                openPasswordModal();
+            }
+        }
+
+        function openPasswordModal() {
+            document.getElementById('modal-password').classList.remove('hidden');
+            document.getElementById('input-teacher-pw').focus();
+        }
+
+        function closePasswordModal() {
+            document.getElementById('modal-password').classList.add('hidden');
+            document.getElementById('input-teacher-pw').value = '';
+        }
+
+        function verifyTeacherPassword() {
+            const pwInput = document.getElementById('input-teacher-pw').value;
+            if (pwInput === '1234') {
+                state.isTeacherMode = true;
+                
+                document.getElementById('teacher-section').classList.remove('hidden');
+                document.getElementById('teacher-status-dot').classList.remove('bg-slate-500');
+                document.getElementById('teacher-status-dot').classList.add('bg-emerald-500', 'animate-pulse');
+                
+                closePasswordModal();
+                showToast('교사용 보안 검증 완료. 동아리 관리 시스템을 시작합니다.', '🔒');
+                
+                setTimeout(() => {
+                    document.getElementById('teacher-section').scrollIntoView({ behavior: 'smooth' });
+                }, 300);
+            } else {
+                showToast('비밀번호가 올바르지 않습니다. (초기번호: 1234)', '❌');
+            }
+        }
+
+        function closeTeacherMode() {
+            state.isTeacherMode = false;
+            document.getElementById('teacher-section').classList.add('hidden');
+            document.getElementById('teacher-status-dot').classList.remove('bg-emerald-500', 'animate-pulse');
+            document.getElementById('teacher-status-dot').classList.add('bg-slate-500');
+            showToast('교사용 관리 대시보드가 정상 로그아웃 되었습니다.', '🚪');
+        }
+
+        function switchTeacherTab(tabName) {
+            document.getElementById('teacher-tab-applicants').classList.add('hidden');
+            document.getElementById('teacher-tab-roster').classList.add('hidden');
+            document.getElementById('teacher-tab-write-notice').classList.add('hidden');
+            
+            const buttons = ['applicants', 'roster', 'write-notice'];
+            buttons.forEach(btn => {
+                const dom = document.getElementById(`tab-btn-${btn}`);
+                dom.classList.remove('border-indigo-500', 'text-indigo-400');
+                dom.classList.add('border-transparent', 'text-slate-400');
+            });
+
+            document.getElementById(`teacher-tab-${tabName}`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`tab-btn-${tabName}`);
+            activeBtn.classList.remove('border-transparent', 'text-slate-400');
+            activeBtn.classList.add('border-indigo-500', 'text-indigo-400');
+        }
+
+        // Admin functionality: Render Dynamic Firestore Applicants in Table
+        function renderApplicants() {
+            const tbody = document.getElementById('admin-applicants-tbody');
+            tbody.innerHTML = '';
+
+            if (state.applicants.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="7" class="px-4 py-8 text-center text-slate-500">
+                            접수된 가입 신청서가 존재하지 않습니다.
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            // Sort sorted memory collection: Grade ASC -> Class ASC -> Num ASC
+            const sorted = [...state.applicants].sort((a,b) => {
+                if (a.grade !== b.grade) return Number(a.grade) - Number(b.grade);
+                if (a.class !== b.class) return Number(a.class) - Number(b.class);
+                return Number(a.num) - Number(b.num);
+            });
+
+            sorted.forEach(app => {
+                let statusBadge = '';
+                if (app.status === '대기') statusBadge = '<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-yellow-500/10 text-yellow-500 border border-yellow-500/20">대기중</span>';
+                else if (app.status === '합격') statusBadge = '<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">합격</span>';
+                else statusBadge = '<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-rose-500/10 text-rose-500 border border-rose-500/20">불합격</span>';
+
+                tbody.innerHTML += `
+                    <tr class="hover:bg-slate-900/30 transition">
+                        <td class="px-4 py-3.5 font-medium text-slate-400">${app.grade}학년 ${app.class}반 ${app.num}번</td>
+                        <td class="px-4 py-3.5 font-bold text-white">${app.name}</td>
+                        <td class="px-4 py-3.5 text-xs text-slate-400">${app.phone}</td>
+                        <td class="px-4 py-3.5 text-xs"><span class="px-2 py-0.5 rounded bg-slate-800 text-indigo-300 border border-slate-700">${app.tech}</span></td>
+                        <td class="px-4 py-3.5 text-xs text-slate-400 max-w-xs truncate" title="${app.motive}">${app.motive}</td>
+                        <td class="px-4 py-3.5">${statusBadge}</td>
+                        <td class="px-4 py-3.5 text-right space-x-1.5 whitespace-nowrap">
+                            ${app.status === '대기' ? `
+                                <button onclick="decideApplicant('${app.id}', '합격')" class="px-2.5 py-1 text-[11px] font-semibold rounded bg-emerald-600 hover:bg-emerald-500 text-white transition">승인</button>
+                                <button onclick="decideApplicant('${app.id}', '불합격')" class="px-2.5 py-1 text-[11px] font-semibold rounded bg-slate-800 hover:bg-rose-950/40 border border-slate-700 hover:border-rose-500/50 text-slate-400 hover:text-rose-400 transition">거절</button>
+                            ` : `
+                                <button onclick="deleteApplicant('${app.id}')" class="px-2.5 py-1 text-[11px] rounded bg-slate-850 hover:bg-slate-800 text-slate-500 hover:text-white transition">영구 삭제</button>
+                            `}
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        // Action handles modifying applicant status inside Firebase
+        async function decideApplicant(docId, decision) {
+            if (!auth.currentUser) return;
+            const targetDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'applicants', docId);
+
+            try {
+                // Update Firestore status safely
+                await updateDoc(targetDocRef, { status: decision });
+
+                // Auto-promote to active roster on Success Approval
+                if (decision === '합격') {
+                    const applicant = state.applicants.find(a => a.id === docId);
+                    if (applicant) {
+                        const newMember = {
+                            id: state.members.length + 1,
+                            grade: applicant.grade,
+                            class: applicant.class,
+                            num: applicant.num,
+                            name: applicant.name,
+                            position: '신입부원',
+                            present: true
+                        };
+                        state.members.push(newMember);
+                        renderRoster();
+                    }
+                }
+
+                showToast(`정상적으로 [${decision}] 처리가 완료되었습니다.`, '💾');
+            } catch (err) {
+                console.error("Firestore status modification failed:", err);
+                showToast("데이터 갱신 중 네트워크 에러가 발생했습니다.", "❌");
+            }
+        }
+
+        // Permanently deletes applicant trace from Firebase database
+        async function deleteApplicant(docId) {
+            if (!auth.currentUser) return;
+            const targetDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'applicants', docId);
+
+            try {
+                await deleteDoc(targetDocRef);
+                showToast('클라우드 지원서 삭제가 완료되었습니다.', '🗑');
+            } catch (err) {
+                console.error("Firestore document deletion failed:", err);
+                showToast("클라우드 삭제 중 에러가 발생했습니다.", "❌");
+            }
+        }
+
+        // Admin functionality: Attendance Manager
+        function renderRoster() {
+            const grid = document.getElementById('roster-grid');
+            grid.innerHTML = '';
+
+            state.members.forEach(member => {
+                grid.innerHTML += `
+                    <div class="p-4 rounded-xl border ${member.present ? 'border-emerald-500/30 bg-emerald-950/5' : 'border-slate-800 bg-slate-900/40'} flex items-center justify-between transition duration-200">
+                        <div>
+                            <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded ${member.position === '회장' || member.position === '부회장' ? 'bg-indigo-500 text-white' : 'bg-slate-800 text-slate-400'}">${member.position}</span>
+                            <h5 class="text-sm font-bold text-white mt-1">${member.grade}학년 ${member.class}반 ${member.name}</h5>
+                        </div>
+                        <button onclick="toggleAttendance(${member.id})" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition ${member.present ? 'bg-emerald-500 text-white shadow-md shadow-emerald-500/15' : 'bg-slate-950 text-slate-500 border border-slate-800 hover:border-slate-700'}">
+                            <span>${member.present ? '✔ 출석함' : '❌ 결석'}</span>
+                        </button>
+                    </div>
+                `;
+            });
+        }
+
+        function toggleAttendance(id) {
+            const member = state.members.find(m => m.id === id);
+            if (member) {
+                member.present = !member.present;
+                renderRoster();
+                showToast(`${member.name} 학생을 [${member.present ? '출석' : '결석'}] 처리했습니다.`, '📍');
+            }
+        }
+
+        function allCheck(status) {
+            state.members.forEach(m => m.present = status);
+            renderRoster();
+            showToast(status ? '모든 동아리원 출석 완료.' : '모든 동아리원 결석 처리 완료.', '📍');
+        }
+
+        // Admin functionality: Notice Writer
+        function renderAdminNoticeList() {
+            const adminList = document.getElementById('admin-notice-list');
+            adminList.innerHTML = '';
+
+            if (state.announcements.length === 0) {
+                adminList.innerHTML = `
+                    <div class="p-6 text-center text-slate-500 text-xs">
+                        게시된 공지사항이 없습니다. 신규 작성해 보세요!
+                    </div>
+                `;
+                return;
+            }
+
+            state.announcements.forEach(notice => {
+                adminList.innerHTML += `
+                    <div class="p-4 flex items-center justify-between hover:bg-slate-900/50 transition">
+                        <div class="space-y-1">
+                            <div class="flex items-center gap-2">
+                                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-800 text-indigo-400 border border-slate-700">${notice.category}</span>
+                                <h5 class="text-xs font-bold text-white">${notice.title}</h5>
+                            </div>
+                            <p class="text-[11px] text-slate-500">${notice.date}</p>
+                        </div>
+                        <button onclick="deleteNoticeFromAdmin(${notice.id})" class="p-2 text-slate-500 hover:text-red-400 transition rounded hover:bg-slate-900">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                        </button>
+                    </div>
+                `;
+            });
+        }
+
+        function addAnnouncementFromAdmin() {
+            const cat = document.getElementById('notice-input-category').value;
+            const title = document.getElementById('notice-input-title').value.trim();
+            const content = document.getElementById('notice-input-content').value.trim();
+
+            if (!title || !content) {
+                showToast('공지사항의 제목과 상세 내용을 모두 완성해 주세요.', '⚠️');
+                return;
+            }
+
+            const today = new Date();
+            const dateStr = `${today.getFullYear()}.${String(today.getMonth() + 1).padStart(2, '0')}.${String(today.getDate()).padStart(2, '0')}`;
+
+            const newNotice = {
+                id: state.announcements.length + 1,
+                category: cat,
+                date: dateStr,
+                title,
+                content
+            };
+
+            state.announcements.unshift(newNotice);
+            
+            renderAnnouncements();
+            renderAdminNoticeList();
+            
+            document.getElementById('notice-input-title').value = '';
+            document.getElementById('notice-input-content').value = '';
+
+            showToast('공지사항 게시를 무사히 완료하였습니다.', '📢');
+        }
+
+        function deleteNoticeFromAdmin(id) {
+            state.announcements = state.announcements.filter(n => n.id !== id);
+            renderAnnouncements();
+            renderAdminNoticeList();
+            showToast('해당 공지사항 포스팅을 완전 삭제하였습니다.', '🗑');
+        }
+
+        // --- ADMIN HIGH-FIDELITY EXCEL EXPORT ---
+        function exportToExcel() {
+            if (state.applicants.length === 0) {
+                showToast('내보낼 지원자 목록이 존재하지 않습니다.', '⚠️');
+                return;
+            }
+
+            try {
+                // Formatting data matrix smoothly for spreadsheet reading
+                const exportData = state.applicants.map((app, index) => ({
+                    '연번': index + 1,
+                    '학년': `${app.grade}학년`,
+                    '반': `${app.class}반`,
+                    '번호': `${app.num}번`,
+                    '성명': app.name,
+                    '연락처': app.phone,
+                    '코딩 숙련도': app.tech,
+                    '지원 동기 및 희망 프로젝트': app.motive,
+                    '심사 상태': app.status,
+                    '제출 일자': app.timestamp ? new Date(app.timestamp).toLocaleString('ko-KR') : 'N/A'
+                }));
+
+                // Utilizing SheetJS (XLSX) to write binary workbook
+                const worksheet = XLSX.utils.json_to_sheet(exportData);
+                const workbook = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(workbook, worksheet, "가입신청자명단");
+
+                // Auto-sizing sheet columns to prevent text clipping
+                const maxProps = [{wch: 6}, {wch: 8}, {wch: 8}, {wch: 8}, {wch: 12}, {wch: 16}, {wch: 14}, {wch: 45}, {wch: 12}, {wch: 22}];
+                worksheet['!cols'] = maxProps;
+
+                // Fire spreadsheet download
+                const filename = `HEXA_신입부원_지원서명단_${new Date().toISOString().slice(0, 10)}.xlsx`;
+                XLSX.writeFile(workbook, filename);
+
+                showToast('엑셀 파일(.xlsx) 다운로드가 완료되었습니다.', '💾');
+            } catch (err) {
+                console.error("Excel generation error:", err);
+                showToast('엑셀 변환 중 시스템 오류가 발생했습니다.', '❌');
+            }
+        }
+
+        // Bind functions directly to window object to bypass ESM encapsulation
+        window.toggleTeacherMode = toggleTeacherMode;
+        window.toggleMobileMenu = toggleMobileMenu;
+        window.updatePreview = updatePreview;
+        window.resetSandbox = resetSandbox;
+        window.selectOption = selectOption;
+        window.resetQuiz = resetQuiz;
+        window.handleApplySubmit = handleApplySubmit;
+        window.resetApplyForm = resetApplyForm;
+        window.closePasswordModal = closePasswordModal;
+        window.verifyTeacherPassword = verifyTeacherPassword;
+        window.closeTeacherMode = closeTeacherMode;
+        window.switchTeacherTab = switchTeacherTab;
+        window.decideApplicant = decideApplicant;
+        window.deleteApplicant = deleteApplicant;
+        window.toggleAttendance = toggleAttendance;
+        window.allCheck = allCheck;
+        window.addAnnouncementFromAdmin = addAnnouncementFromAdmin;
+        window.deleteNoticeFromAdmin = deleteNoticeFromAdmin;
+        window.exportToExcel = exportToExcel;
+
+    </script>
+</body>
+</html>
